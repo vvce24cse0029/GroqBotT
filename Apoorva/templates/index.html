@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KORTEX // Next-Gen Neural Copilot & Holographic 3D</title>
+    <meta name="description" content="Ultra-fast AIML Copilot powered by Groq LPU, multimodal vision, voice assistant, in-app image generation, and interactive 3D virtual holograms.">
+
+    <!-- Modern Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Markdown & Syntax Highlighting -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.1/marked.min.js"></script>
+
+    <!-- Three.js for 3D Virtual AI & Hologram Projection Engine -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <!-- App Styles -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- Background Neural Grid & Canvas -->
+    <canvas id="neural-canvas"></canvas>
+
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="brand-logo">
+                    <div class="brand-glow-circle">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                            <polyline points="2 17 12 22 22 17"></polyline>
+                            <polyline points="2 12 12 17 22 12"></polyline>
+                        </svg>
+                    </div>
+                    <div class="brand-text">
+                        <h2>KORTEX<span>.AI</span></h2>
+                        <span class="brand-sub">NEURAL COPILOT</span>
+                    </div>
+                </div>
+                <button class="icon-btn close-sidebar-btn" id="close-sidebar-btn" title="Close Sidebar">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+
+            <!-- New Chat Action -->
+            <button class="new-chat-btn" id="new-chat-btn">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                <span>New Session</span>
+                <kbd class="shortcut-tag">Ctrl+K</kbd>
+            </button>
+
+            <!-- Model Selection Dropdown -->
+            <div class="sidebar-section">
+                <label class="section-label">AI ENGINE MODEL</label>
+                <div class="model-select-wrapper">
+                    <select id="model-select" class="model-dropdown">
+                        {% for m in models %}
+                        <option value="{{ m.id }}" {% if m.id == default_model %}selected{% endif %}>
+                            {{ m.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <!-- Recent Chat Sessions -->
+            <div class="sidebar-section history-section">
+                <div class="section-header-flex">
+                    <label class="section-label">RECENT SESSIONS</label>
+                    <button class="text-btn clear-all-btn" id="clear-all-history" title="Clear all history">Clear</button>
+                </div>
+                <div class="history-list" id="history-list">
+                    <!-- Dynamic sessions rendered here -->
+                </div>
+            </div>
+
+            <!-- Quick Features Nav -->
+            <div class="sidebar-footer">
+                <button class="nav-item-btn" id="open-img-gen-btn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                    <span>Image Studio</span>
+                    <span class="badge-pill">Flux AI</span>
+                </button>
+                <button class="nav-item-btn" id="open-vault-btn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                    <span>Hologram Vault</span>
+                    <span class="badge-pill" id="vault-count-badge">0</span>
+                </button>
+                <button class="nav-item-btn" id="open-settings-btn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                    <span>Settings & Keys</span>
+                    <span class="status-indicator {% if has_key %}status-ready{% else %}status-warning{% endif %}" id="key-status-dot"></span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Interface Content -->
+        <main class="main-content">
+            <!-- Top App Bar -->
+            <header class="top-nav">
+                <div class="nav-left">
+                    <button class="icon-btn toggle-sidebar-btn" id="toggle-sidebar-btn" title="Toggle Sidebar">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                    </button>
+                    <div class="model-badge">
+                        <span class="pulse-dot"></span>
+                        <span id="active-model-name">Qwen 3.8 27B</span>
+                    </div>
+                </div>
+
+                <div class="nav-center">
+                    <span class="platform-title">KORTEX // NEURAL COPILOT</span>
+                </div>
+
+                <div class="nav-right">
+                    <!-- Audio Assistant Toggle Switch -->
+                    <button class="audio-assistant-toggle" id="audio-assistant-toggle" title="Toggle Auto-Speak Audio Assistant">
+                        <div class="audio-waves" id="audio-wave-anim">
+                            <span class="bar bar-1"></span>
+                            <span class="bar bar-2"></span>
+                            <span class="bar bar-3"></span>
+                        </div>
+                        <span class="audio-label" id="audio-status-text">Audio Off</span>
+                    </button>
+
+                    <!-- 3D Hologram Projection Workspace Trigger (Requirement 19) -->
+                    <button class="virtual-bot-pill" id="open-3d-bot-btn" title="Open 3D Holographic Projection Workspace">
+                        <div class="bot-orb-mini"></div>
+                        <span>3D Hologram</span>
+                    </button>
+
+                    <!-- Quick Settings Trigger -->
+                    <button class="icon-btn header-btn" id="nav-settings-btn" title="Configuration">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Chat Message Stream Viewport -->
+            <div class="chat-viewport" id="chat-viewport">
+                <!-- Welcome / Hero State (Shown when no messages) -->
+                <div class="hero-welcome" id="hero-welcome">
+                    <div class="hero-core-graphic">
+                        <div class="core-rings ring-1"></div>
+                        <div class="core-rings ring-2"></div>
+                        <div class="core-rings ring-3"></div>
+                        <div class="core-center-gem">
+                            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"></polygon>
+                                <line x1="12" y1="22" x2="12" y2="15.5"></line>
+                                <polyline points="22 8.5 12 15.5 2 8.5"></polyline>
+                                <polyline points="2 15.5 12 8.5 22 15.5"></polyline>
+                                <line x1="12" y1="2" x2="12" y2="8.5"></line>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <h1 class="hero-title">Where Intelligence Meets <span class="gradient-text">Execution</span></h1>
+                    <p class="hero-subtitle">Ultra-fast Groq-powered reasoning, in-app image creation, voice control, and real-time 3D holograms.</p>
+
+                    <!-- Quick Action Chips -->
+                    <div class="prompt-grid">
+                        <button class="prompt-card" data-prompt="create an image of a futuristic sports car with glowing blue rims and neon chassis">
+                            <div class="card-icon">🏎️</div>
+                            <div class="card-content">
+                                <h4>Create 3D Vehicle</h4>
+                                <p>"Create an image of a futuristic sports car..."</p>
+                            </div>
+                        </button>
+
+                        <button class="prompt-card" data-prompt="create an image of a cybernetic robot with hydraulic joints and glowing optic visor">
+                            <div class="card-icon">🤖</div>
+                            <div class="card-content">
+                                <h4>Create 3D Robot / Mech</h4>
+                                <p>Generates image & projects into 3D Hologram</p>
+                            </div>
+                        </button>
+
+                        <button class="prompt-card" data-prompt="create an image of a futuristic ergonomic chair with carbon fiber base">
+                            <div class="card-icon">🪑</div>
+                            <div class="card-content">
+                                <h4>Create 3D Product</h4>
+                                <p>Object analysis & interactive exploded view</p>
+                            </div>
+                        </button>
+
+                        <button class="prompt-card" data-prompt="/solve Why is my database query running slow? Provide the most feasible index optimization.">
+                            <div class="card-icon">⚡</div>
+                            <div class="card-content">
+                                <h4>Solve Any Problem</h4>
+                                <p>Diagnose root causes & get optimal fixes</p>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Messages Feed -->
+                <div class="messages-container" id="messages-container"></div>
+            </div>
+
+            <!-- Floating Minimalist Input Bar -->
+            <div class="input-dock-container">
+                <!-- Slash Command Suggestions Popup -->
+                <div class="slash-palette" id="slash-palette">
+                    <div class="slash-item" data-cmd="/image">
+                        <span class="cmd-badge">/image</span>
+                        <span class="cmd-desc">Generate AI visual with automatic 3D hologram projection</span>
+                    </div>
+                    <div class="slash-item" data-cmd="/solve">
+                        <span class="cmd-badge">/solve</span>
+                        <span class="cmd-desc">Analyze an issue and return the most feasible direct solution</span>
+                    </div>
+                    <div class="slash-item" data-cmd="/code">
+                        <span class="cmd-badge">/code</span>
+                        <span class="cmd-desc">Generate robust, bug-free, copy-pasteable code</span>
+                    </div>
+                    <div class="slash-item" data-cmd="/explain">
+                        <span class="cmd-badge">/explain</span>
+                        <span class="cmd-desc">Break down any complex subject with intuitive mental models</span>
+                    </div>
+                    <div class="slash-item" data-cmd="/plan">
+                        <span class="cmd-badge">/plan</span>
+                        <span class="cmd-desc">Formulate an optimal execution roadmap with milestones</span>
+                    </div>
+                </div>
+
+                <!-- Image Upload Preview Chip -->
+                <div class="attachment-preview" id="attachment-preview">
+                    <img id="preview-thumbnail" src="" alt="Attached Image">
+                    <span class="file-name" id="preview-file-name">image.png</span>
+                    <button class="remove-attachment-btn" id="remove-attachment-btn" title="Remove attachment">&times;</button>
+                </div>
+
+                <!-- Recording Status Overlay -->
+                <div class="mic-status-banner" id="mic-status-banner">
+                    <span class="pulsing-mic-dot"></span>
+                    <span id="mic-status-label">Listening... Speak now</span>
+                    <button class="stop-recording-btn" id="stop-recording-btn">Done</button>
+                </div>
+
+                <!-- Voice Command Acknowledgment Banner -->
+                <div class="voice-cmd-banner" id="voice-cmd-banner">
+                    <span class="cmd-ack-icon">✨</span>
+                    <span id="voice-cmd-ack-text">Voice Command Acknowledged</span>
+                </div>
+
+                <!-- Main Pill Input Dock -->
+                <div class="input-pill">
+                    <!-- Image Upload Trigger -->
+                    <button class="tool-btn" id="attach-img-btn" title="Attach Image or Diagram">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                    </button>
+                    <input type="file" id="file-input" accept="image/png, image/jpeg, image/webp, image/gif" style="display: none;">
+
+                    <!-- Voice Input Button -->
+                    <button class="tool-btn mic-btn" id="voice-input-btn" title="Voice Input & Hologram Commands">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+                    </button>
+
+                    <!-- Text Area Input -->
+                    <textarea 
+                        id="chat-input" 
+                        class="chat-textarea" 
+                        placeholder="Message KORTEX, ask to create images/3D objects, or type '/'..." 
+                        rows="1" 
+                        autocomplete="off"
+                        spellcheck="false"></textarea>
+
+                    <!-- Send Button -->
+                    <button class="send-btn" id="send-btn" title="Send Message (Enter)">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                    </button>
+                </div>
+                <div class="input-footnote">
+                    <span>Press <kbd>Enter</kbd> to send, <kbd>Shift+Enter</kbd> for newline, voice commands supported</span>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ==========================================================================
+         3D Hologram Projection Workspace Modal (Requirements 2, 3, 5, 6, 7, 8, 9, 10, 19)
+         ========================================================================== -->
+    <div class="modal-backdrop" id="bot-3d-modal">
+        <div class="modal-card modal-holo-workspace">
+            <div class="modal-header">
+                <div class="bot-header-info">
+                    <span class="live-pulse"></span>
+                    <div class="holo-header-titles">
+                        <span class="bot-title">KORTEX HOLOGRAPHIC PROJECTION</span>
+                        <span class="bot-subtitle" id="holo-active-obj-name">3D OBJECT GENERATED FROM AI</span>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button class="action-pill-btn" id="toggle-inspector-btn" title="Toggle AI Object Inspector">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                        <span>AI Inspector</span>
+                    </button>
+                    <button class="action-pill-btn" id="holo-save-vault-btn" title="Save to Hologram Vault">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                        <span>Save to Vault</span>
+                    </button>
+                    <button class="action-pill-btn" id="holo-ar-btn" title="View in Augmented Reality">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                        <span>View in AR</span>
+                    </button>
+                    <button class="icon-btn modal-close-btn" id="close-3d-modal-btn" title="Close Hologram Workspace">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dynamic 3D Object Synthesis & Input Dock (User can enter ANY object) -->
+            <div class="holo-input-dock">
+                <div class="holo-input-row">
+                    <div class="holo-input-wrap">
+                        <svg class="holo-input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                            <polyline points="2 17 12 22 22 17"></polyline>
+                            <polyline points="2 12 12 17 22 12"></polyline>
+                        </svg>
+                        <input type="text" id="holo-custom-object-input" placeholder="Type ANY object to project (e.g. Cyber Drone, Katana, Spacecraft, Bionic Heart, VR Helmet, Satellite, Laptop, Guitar...)" autocomplete="off" />
+                        <button class="holo-clear-input-btn" id="holo-clear-input-btn" title="Clear input" style="display: none;">&times;</button>
+                    </div>
+                    <button class="holo-project-btn" id="holo-project-custom-btn">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                        <span>PROJECT 3D</span>
+                    </button>
+                </div>
+
+                <div class="holo-quick-chips">
+                    <span class="chips-label">SUGGESTIONS:</span>
+                    <button class="holo-chip-btn active" data-cat="vehicle" data-name="Futuristic Cyber Sports Car">🏎️ Cyber Car</button>
+                    <button class="holo-chip-btn" data-cat="drone" data-name="Autonomous Stealth Drone">🛸 Drone</button>
+                    <button class="holo-chip-btn" data-cat="weapon" data-name="High-Frequency Katana Sword">⚔️ Katana</button>
+                    <button class="holo-chip-btn" data-cat="spaceship" data-name="Interstellar Delta Spacecraft">🚀 Spaceship</button>
+                    <button class="holo-chip-btn" data-cat="heart" data-name="Bionic Cardiovascular Heart">🫀 Bionic Heart</button>
+                    <button class="holo-chip-btn" data-cat="helmet" data-name="Tactical Holographic Helmet">🥽 Helmet</button>
+                    <button class="holo-chip-btn" data-cat="satellite" data-name="Orbital Surveillance Satellite">🛰️ Satellite</button>
+                    <button class="holo-chip-btn" data-cat="watch" data-name="Quantum Neural Smartwatch">⌚ Smartwatch</button>
+                    <button class="holo-chip-btn" data-cat="laptop" data-name="Cyberdeck Workstation">💻 Laptop</button>
+                    <button class="holo-chip-btn" data-cat="robot" data-name="Heavy Combat Mech">🤖 Mech</button>
+                    <button class="holo-chip-btn" data-cat="furniture" data-name="Zero-G Cyber Chair">🪑 Smart Chair</button>
+                    <button class="holo-chip-btn" data-cat="sneaker" data-name="Kinetic Athletic Sneaker">👟 Sneaker</button>
+                    <button class="holo-chip-btn" data-cat="headphones" data-name="Spatial Acoustic Headset">🎧 Headphones</button>
+                    <button class="holo-chip-btn" data-cat="architecture" data-name="Solar Spire Tower">🏢 Sci-Fi Tower</button>
+                </div>
+            </div>
+
+            <!-- Main Hologram Viewport Container -->
+            <div class="holo-viewport-wrapper">
+                <div class="three-canvas-container" id="holo-three-container">
+                    <!-- Laser Scan Effect Lines -->
+                    <div class="holo-scanlines-fx"></div>
+
+                    <!-- HUD Telemetry Overlay -->
+                    <div class="three-overlay-hud">
+                        <div class="hud-item"><span>PROJECTION</span><b id="hud-proj-mode">HOLOGRAPHIC</b></div>
+                        <div class="hud-item"><span>OBJECT CLASS</span><b id="hud-obj-class">VEHICLE</b></div>
+                        <div class="hud-item"><span>AI AURA</span><b>ONLINE</b></div>
+                    </div>
+
+                    <!-- Floating 3D Controls Dock (Requirement 7) -->
+                    <div class="holo-floating-dock">
+                        <!-- Exploded View Toggle Button (Requirement 8) -->
+                        <button class="holo-dock-btn explode-btn" id="holo-explode-btn" title="Explode / Assemble Model">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+                            <span>Explode</span>
+                        </button>
+
+                        <!-- Auto-Orbit Toggle -->
+                        <button class="holo-dock-btn active" id="holo-orbit-btn" title="Toggle Auto-Orbit">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M16 12l-4-4-4 4"></path><path d="M12 16V8"></path></svg>
+                            <span>Orbit</span>
+                        </button>
+
+                        <!-- Reset Camera View -->
+                        <button class="holo-dock-btn" id="holo-reset-btn" title="Reset View">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+                            <span>Reset</span>
+                        </button>
+
+                        <!-- Camera Presets Dropdown -->
+                        <div class="camera-preset-dropdown-wrap">
+                            <button class="holo-dock-btn" id="cam-presets-btn">
+                                <span>Camera</span>
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+                            </button>
+                            <div class="cam-presets-menu" id="cam-presets-menu">
+                                <button data-view="front">Front View</button>
+                                <button data-view="top">Top View</button>
+                                <button data-view="left">Left Side</button>
+                                <button data-view="right">Right Side</button>
+                                <button data-view="back">Rear View</button>
+                                <button data-view="three_quarter">3/4 Isometric</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI Object Inspector HUD Drawer (Requirement 9) -->
+                    <aside class="ai-inspector-drawer" id="ai-inspector-drawer">
+                        <div class="drawer-header">
+                            <div class="drawer-title">
+                                <span class="cyan-dot"></span>
+                                <h4>AI OBJECT INSPECTOR</h4>
+                            </div>
+                            <button class="icon-btn close-drawer-btn" id="close-inspector-btn">&times;</button>
+                        </div>
+                        <div class="drawer-body">
+                            <div class="inspector-item">
+                                <label>OBJECT TYPE</label>
+                                <span id="insp-object-type">Futuristic Sports Car</span>
+                            </div>
+                            <div class="inspector-item">
+                                <label>ESTIMATED DIMENSIONS <span class="estimate-tag">AI ESTIMATE</span></label>
+                                <span id="insp-dimensions">Length: 4.5m | Width: 2.1m | Height: 1.25m</span>
+                            </div>
+                            <div class="inspector-item">
+                                <label>ESTIMATED MATERIALS</label>
+                                <span id="insp-materials">Composite Carbon Nanotube, Aerogel Glass, Titanium Alloy</span>
+                            </div>
+                            <div class="inspector-item">
+                                <label>DISCRETE COMPONENTS</label>
+                                <ul id="insp-components-list" class="components-ul">
+                                    <li>Aerodynamic Body Chassis</li>
+                                    <li>Quantum Reactor Core</li>
+                                    <li>Wheel & Suspension Array</li>
+                                    <li>Cockpit Canopy Glass</li>
+                                    <li>Active Aero Spoiler</li>
+                                </ul>
+                            </div>
+                            <div class="inspector-item">
+                                <label>FUNCTIONAL CAPABILITIES</label>
+                                <span id="insp-functions">High-speed transit with active ion vector stabilization.</span>
+                            </div>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+
+            <!-- Hologram Lab 11 Visual Rendering Modes (Requirement 6) -->
+            <div class="holo-lab-bar">
+                <span class="lab-bar-label">HOLOGRAM LAB:</span>
+                <div class="lab-modes-scroll">
+                    <button class="lab-mode-pill active" data-mode="hologram">Hologram</button>
+                    <button class="lab-mode-pill" data-mode="wireframe">Wireframe</button>
+                    <button class="lab-mode-pill" data-mode="xray">X-Ray</button>
+                    <button class="lab-mode-pill" data-mode="blueprint">Blueprint</button>
+                    <button class="lab-mode-pill" data-mode="thermal">Thermal</button>
+                    <button class="lab-mode-pill" data-mode="night_vision">Night Vision</button>
+                    <button class="lab-mode-pill" data-mode="glass">Glass</button>
+                    <button class="lab-mode-pill" data-mode="chrome">Chrome</button>
+                    <button class="lab-mode-pill" data-mode="neon">Neon</button>
+                    <button class="lab-mode-pill" data-mode="particle">Particle</button>
+                    <button class="lab-mode-pill" data-mode="skeleton">Skeleton</button>
+                </div>
+            </div>
+
+            <!-- Hologram Progress Timeline Bar (Requirement 12) -->
+            <div class="holo-timeline-bar">
+                <div class="timeline-step completed" id="tl-step-1">
+                    <span class="step-num">1</span>
+                    <span class="step-label">GENERATE</span>
+                </div>
+                <div class="timeline-line completed"></div>
+                <div class="timeline-step completed" id="tl-step-2">
+                    <span class="step-num">2</span>
+                    <span class="step-label">ANALYZE</span>
+                </div>
+                <div class="timeline-line completed"></div>
+                <div class="timeline-step completed" id="tl-step-3">
+                    <span class="step-num">3</span>
+                    <span class="step-label">BUILD 3D</span>
+                </div>
+                <div class="timeline-line completed"></div>
+                <div class="timeline-step completed" id="tl-step-4">
+                    <span class="step-num">4</span>
+                    <span class="step-label">PROJECT</span>
+                </div>
+                <div class="timeline-line active"></div>
+                <div class="timeline-step active" id="tl-step-5">
+                    <span class="step-num">5</span>
+                    <span class="step-label">INTERACT</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+         Hologram Vault Gallery Modal (Requirement 13)
+         ========================================================================== -->
+    <div class="modal-backdrop" id="hologram-vault-modal">
+        <div class="modal-card modal-medium">
+            <div class="modal-header">
+                <div class="modal-title-wrap">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                    <h3>HOLOGRAM VAULT (SAVED MEMORY)</h3>
+                </div>
+                <button class="icon-btn modal-close-btn" id="close-vault-modal-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="vault-subtitle">Saved 3D Holographic models available for instantaneous projection without regenerating.</p>
+                <div class="vault-grid" id="vault-grid">
+                    <!-- Dynamically populated from localStorage -->
+                </div>
+                <div class="empty-vault-state" id="empty-vault-state" style="display: none;">
+                    <div class="empty-icon">💠</div>
+                    <h4>No Holograms Saved Yet</h4>
+                    <p>Generate an image of any physical object and click "PROJECT IN 3D", then click "Save to Vault".</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+         Fullscreen Image Lightbox with Zoom, Pan, & Before/After (Requirement 1)
+         ========================================================================== -->
+    <div class="modal-backdrop lightbox-backdrop" id="image-lightbox-modal">
+        <div class="lightbox-container">
+            <div class="lightbox-header">
+                <div class="lightbox-title-wrap">
+                    <span class="cyan-dot"></span>
+                    <span id="lightbox-prompt-label">AI Generated Visual</span>
+                </div>
+                <div class="lightbox-tools">
+                    <button class="icon-btn" id="lb-zoom-out-btn" title="Zoom Out"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg></button>
+                    <button class="icon-btn" id="lb-zoom-reset-btn" title="Reset Zoom"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></button>
+                    <button class="icon-btn" id="lb-zoom-in-btn" title="Zoom In"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg></button>
+                    <button class="icon-btn modal-close-btn" id="close-lightbox-btn">&times;</button>
+                </div>
+            </div>
+
+            <div class="lightbox-viewport" id="lightbox-viewport">
+                <img id="lightbox-img" src="" alt="Fullscreen artwork">
+            </div>
+
+            <div class="lightbox-actions-bar">
+                <button class="glow-action-btn" id="lb-project-3d-btn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                    <span>PROJECT IN 3D</span>
+                </button>
+                <button class="action-pill-btn" id="lb-variations-btn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>
+                    <span>Create Variations</span>
+                </button>
+                <button class="action-pill-btn" id="lb-download-btn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    <span>Download Image</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Image Creation Studio Modal -->
+    <div class="modal-backdrop" id="img-gen-modal">
+        <div class="modal-card modal-medium">
+            <div class="modal-header">
+                <div class="modal-title-wrap">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                    <h3>Neural Image Generator</h3>
+                </div>
+                <button class="icon-btn modal-close-btn" id="close-img-modal-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>PROMPT DESCRIPTION</label>
+                    <textarea id="img-gen-prompt" class="modal-textarea" rows="3" placeholder="e.g. Futuristic cybernetic sports car with glowing neon cyan chassis, 8k render, cinematic lighting..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>STYLE PRESETS</label>
+                    <div class="preset-pills" id="preset-pills">
+                        <button class="preset-pill active" data-preset="cinematic photorealistic 8k">Cinematic</button>
+                        <button class="preset-pill" data-preset="cyberpunk neon futuristic aesthetic">Cyberpunk</button>
+                        <button class="preset-pill" data-preset="minimalist clean 3D isometric render">Minimal 3D</button>
+                        <button class="preset-pill" data-preset="hyper-detailed anime concept art">Neo Anime</button>
+                        <button class="preset-pill" data-preset="surreal dark digital illustration">Dark Sci-Fi</button>
+                    </div>
+                </div>
+
+                <button class="primary-btn full-width" id="trigger-gen-image-btn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                    <span>Generate AI Visual</span>
+                </button>
+
+                <!-- Generated Image Preview Container -->
+                <div class="gen-result-container" id="gen-result-container" style="display: none;">
+                    <div class="image-preview-box">
+                        <img id="generated-img-preview" src="" alt="Generated artwork">
+                        <div class="loading-spinner-overlay" id="img-gen-spinner">
+                            <div class="neon-spinner"></div>
+                            <span>Synthesizing pixels...</span>
+                        </div>
+                    </div>
+                    <div class="img-actions-bar">
+                        <button class="action-pill-btn" id="download-gen-img-btn">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                            <span>Download High-Res</span>
+                        </button>
+                        <button class="action-pill-btn" id="send-img-to-chat-btn">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+                            <span>Insert Into Chat</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal-backdrop" id="settings-modal">
+        <div class="modal-card modal-small">
+            <div class="modal-header">
+                <div class="modal-title-wrap">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                    <h3>KORTEX Configuration</h3>
+                </div>
+                <button class="icon-btn modal-close-btn" id="close-settings-modal-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>GROQ API KEY</label>
+                    <div class="key-input-group">
+                        <input type="password" id="groq-api-key-input" class="modal-input" placeholder="gsk_..." spellcheck="false">
+                        <button class="icon-btn inline-btn" id="toggle-key-visibility" title="Show/Hide">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        </button>
+                    </div>
+                    <small class="field-hint">Stored in <code>.env</code> file. Get key from <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com</a></small>
+                </div>
+
+                <div class="form-group">
+                    <label>AUDIO ASSISTANT VOICE (SPEECH SYNTHESIS)</label>
+                    <select id="voice-select" class="modal-dropdown"></select>
+                </div>
+
+                <div class="form-group">
+                    <label>TEMPERATURE (CREATIVITY VS PRECISION)</label>
+                    <div class="slider-row">
+                        <input type="range" id="temp-slider" min="0.0" max="1.0" step="0.1" value="0.7">
+                        <span id="temp-value">0.7</span>
+                    </div>
+                </div>
+
+                <div id="settings-status-msg" class="status-msg"></div>
+
+                <button class="primary-btn full-width" id="save-settings-btn">
+                    <span>Save Configuration</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/static/js/three_bot.js"></script>
+    <script src="/static/js/hologram_engine.js"></script>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
